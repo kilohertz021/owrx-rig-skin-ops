@@ -1,0 +1,9 @@
+.codex-remote-attachments/
+rig_skin_kh_compat.js
+kh_radio_skin.js
+owrx_rigskin_ed25519
+owrx_rigskin_ed25519.pub
+*.before-*.js
+owrx-init-*.js
+!product/receiver/init.js
+
