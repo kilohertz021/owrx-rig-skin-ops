@@ -4,12 +4,12 @@ Current product state for `sdr.kilohertz021.org` OpenWebRX+ web UI.
 
 ## Production Baseline
 
-As of 2026-07-27, production runs Rig skin by default:
+As of 2026-07-29, production runs Rig skin by default:
 
 - Default `https://sdr.kilohertz021.org/` loads Rig skin for all users.
 - `macrodeck.js?v=20` remains enabled.
 - `notify` and `tune_precise` remain enabled.
-- Receiver layout guard, startup mask, DX window guard, native top spectrum hide, external knob animator, and dark Rig scrollbars are active.
+- Receiver layout guard, startup mask, DX window guard, native top spectrum hide, external knob animator, dark Rig scrollbars, and Receiver button hide/show guard are active.
 - Android APK / SignalDeck repository were not touched.
 - `kilohertz_sdr` has passwordless sudo for maintenance.
 
@@ -59,14 +59,14 @@ The `?norig=1` and `?rig=0` URLs keep MacroDeck, notify, and tune_precise, but d
 Current cachebusters:
 
 ```text
-static/plugins.js?v=20260727-rigprod4
-static/plugins/receiver/init.js?v=20260727-rigprod4
+static/plugins.js?v=20260729-rigprod5
+static/plugins/receiver/init.js?v=20260729-rigprod5
 ```
 
 Local current snapshot:
 
 ```text
-product/rigprod4/
+product/rigprod5/
 ```
 
 ## Server Backups
@@ -74,9 +74,9 @@ product/rigprod4/
 Current pre-change backup:
 
 ```text
-/usr/lib/python3/dist-packages/htdocs/index.html.product-rigprod3-before-rigprod4-20260727
-/usr/lib/python3/dist-packages/htdocs/plugins.js.product-rigprod3-before-rigprod4-20260727
-/usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-rigprod3-before-rigprod4-20260727
+/usr/lib/python3/dist-packages/htdocs/index.html.product-rigprod4-before-rigprod5-20260729
+/usr/lib/python3/dist-packages/htdocs/plugins.js.product-rigprod4-before-rigprod5-20260729
+/usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-rigprod4-before-rigprod5-20260729
 ```
 
 Previous pre-prod backup:
@@ -97,12 +97,12 @@ Stable rescue3 backup:
 
 ## Rollback
 
-Restore the previous rigprod3 state:
+Restore the previous rigprod4 state:
 
 ```bash
-sudo cp /usr/lib/python3/dist-packages/htdocs/index.html.product-rigprod3-before-rigprod4-20260727 /usr/lib/python3/dist-packages/htdocs/index.html
-sudo cp /usr/lib/python3/dist-packages/htdocs/plugins.js.product-rigprod3-before-rigprod4-20260727 /usr/lib/python3/dist-packages/htdocs/plugins.js
-sudo cp /usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-rigprod3-before-rigprod4-20260727 /usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js
+sudo cp /usr/lib/python3/dist-packages/htdocs/index.html.product-rigprod4-before-rigprod5-20260729 /usr/lib/python3/dist-packages/htdocs/index.html
+sudo cp /usr/lib/python3/dist-packages/htdocs/plugins.js.product-rigprod4-before-rigprod5-20260729 /usr/lib/python3/dist-packages/htdocs/plugins.js
+sudo cp /usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-rigprod4-before-rigprod5-20260729 /usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js
 sudo systemctl restart openwebrx.service
 ```
 
@@ -117,11 +117,12 @@ sudo systemctl restart openwebrx.service
 
 ## Verified
 
-- Default production URL loads `20260727-rigprod4` and selects Rig.
+- Default production URL loads `20260729-rigprod5` and selects Rig.
 - Receiver panel is fitted and visible; startup mask clears after Rig is ready.
 - Native top spectrum is hidden by default; `?topspectrum=1` shows it again.
 - Rig/DX/decoded scrollbars use dark styling instead of native bright scrollbars.
 - Rig knob is wired for external frequency changes from MacroDeck-style controls.
+- Receiver top-bar button hides and shows the Rig receiver panel again.
 - DX button and DX window work on the default production URL.
 - DX window guard keeps header and resize grip recoverable.
 - `?norig=1` disables Rig without server rollback.
