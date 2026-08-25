@@ -1,130 +1,41 @@
-﻿# Rig Skin Ops
+# Rig Skin Ops
 
-Current product state for `sdr.kilohertz021.org` OpenWebRX+ web UI.
+Operational record for the public OpenWebRX+ receiver at `https://sdr.kilohertz021.org/`.
 
-## Production Baseline
+## Active production state — 2026-08-25
 
-As of 2026-07-29, production runs Rig skin by default:
+- OpenWebRX runs in the `openwebrx` Docker container.
+- The host mount containing the served UI is `/opt/owrx/htdocs`.
+- Current UI cache-buster: `20260825-rig-097-pinned`.
+- Rig Skin is installed locally at `plugins/receiver/rig_skin/`; it is **not** loaded from a floating GitHub Pages URL.
+- Pinned upstream revision: [`cc2509b08b079ef0decdcaacee988488f10f9880`](https://github.com/aganet/openwebrxplus-rig-skin/commit/cc2509b08b079ef0decdcaacee988488f10f9880), version `0.9.7`.
 
-- Default `https://sdr.kilohertz021.org/` loads Rig skin for all users.
-- `macrodeck.js?v=20` remains enabled.
-- `notify` and `tune_precise` remain enabled.
-- Receiver layout guard, startup mask, DX window guard, native top spectrum hide, external knob animator, dark Rig scrollbars, and Receiver button hide/show guard are active.
-- Android APK / SignalDeck repository were not touched.
-- `kilohertz_sdr` has passwordless sudo for maintenance.
+The receiver init file loads the local plugin with `Plugins.load('rig_skin')`.
 
-## Production Controls
+## Incident record
 
-Normal production:
+The prior configuration loaded `https://aganet.github.io/openwebrxplus-rig-skin/.../rig_skin.js`, which tracks upstream `main`. On 2026-08-24 upstream changed to 0.9.8 and introduced a fluid layout. This changed the live receiver UI without a server-side deployment.
 
-```text
-https://sdr.kilohertz021.org/
-```
+The local 0.9.7 pin is the recovery point. Do not replace it with a remote `main` URL. Upgrade only by deliberately selecting, reviewing, and locally installing a tagged/commit-pinned version.
 
-Emergency per-browser opt-out, without changing server files:
+## Server backup
 
-```text
-https://sdr.kilohertz021.org/?norig=1
-https://sdr.kilohertz021.org/?rig=0
-```
-
-Show native top spectrum again while keeping Rig:
+An exact archive of the active UI and local Rig Skin was created before this Git update:
 
 ```text
-https://sdr.kilohertz021.org/?topspectrum=1
-https://sdr.kilohertz021.org/?spectrum=1
+/opt/owrx/backups/rig-097-pinned-20260825-094758.tar.gz
+sha256: ea497a63f8c8e236f237e2833de3cda57564643277a716167aef775270cf475b
 ```
 
-The `?norig=1` and `?rig=0` URLs keep MacroDeck, notify, and tune_precise, but do not load remote Rig skin, Rig theme, Rig DX button, or Rig guards.
+The archive contains `index.html`, `plugins.js`, the active receiver `init.js`, and `rig_skin/`.
 
-## Server
+## Recovery guardrail
 
-- Host: `192.168.1.191` (`kilohertzsdr`)
-- SSH user: `kilohertz_sdr`
-- Public URL: `https://sdr.kilohertz021.org/`
-- Install type: Ubuntu/Debian package, not Docker
-- OpenWebRX+ package observed: `openwebrx 1.2.118`
-- Services: `openwebrx.service`, `nginx.service`
-- Htdocs path: `/usr/lib/python3/dist-packages/htdocs`
-- Receiver plugin path: `/usr/lib/python3/dist-packages/htdocs/plugins/receiver`
-
-## Active Files
-
-```text
-/usr/lib/python3/dist-packages/htdocs/index.html
-/usr/lib/python3/dist-packages/htdocs/plugins.js
-/usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js
-```
-
-Current cachebusters:
-
-```text
-static/plugins.js?v=20260729-rigprod5
-static/plugins/receiver/init.js?v=20260729-rigprod5
-```
-
-Local current snapshot:
-
-```text
-product/rigprod5/
-```
-
-## Server Backups
-
-Current pre-change backup:
-
-```text
-/usr/lib/python3/dist-packages/htdocs/index.html.product-rigprod4-before-rigprod5-20260729
-/usr/lib/python3/dist-packages/htdocs/plugins.js.product-rigprod4-before-rigprod5-20260729
-/usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-rigprod4-before-rigprod5-20260729
-```
-
-Previous pre-prod backup:
-
-```text
-/usr/lib/python3/dist-packages/htdocs/index.html.product-expgate8-before-rigprod1-20260727
-/usr/lib/python3/dist-packages/htdocs/plugins.js.product-expgate8-before-rigprod1-20260727
-/usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-expgate8-before-rigprod1-20260727
-```
-
-Stable rescue3 backup:
-
-```text
-/usr/lib/python3/dist-packages/htdocs/index.html.product-rescue3-20260726
-/usr/lib/python3/dist-packages/htdocs/plugins.js.product-rescue3-20260726
-/usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-rescue3-20260726
-```
-
-## Rollback
-
-Restore the previous rigprod4 state:
+Before UI experiments, create a dated directory under `/opt/owrx/backups/`, copy those four active artifacts into it, and archive it. After a rollback or upgrade, restart the Docker container:
 
 ```bash
-sudo cp /usr/lib/python3/dist-packages/htdocs/index.html.product-rigprod4-before-rigprod5-20260729 /usr/lib/python3/dist-packages/htdocs/index.html
-sudo cp /usr/lib/python3/dist-packages/htdocs/plugins.js.product-rigprod4-before-rigprod5-20260729 /usr/lib/python3/dist-packages/htdocs/plugins.js
-sudo cp /usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-rigprod4-before-rigprod5-20260729 /usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js
-sudo systemctl restart openwebrx.service
+sudo docker restart openwebrx
 ```
 
-Restore rescue3 stable-only UI:
-
-```bash
-sudo cp /usr/lib/python3/dist-packages/htdocs/index.html.product-rescue3-20260726 /usr/lib/python3/dist-packages/htdocs/index.html
-sudo cp /usr/lib/python3/dist-packages/htdocs/plugins.js.product-rescue3-20260726 /usr/lib/python3/dist-packages/htdocs/plugins.js
-sudo cp /usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js.product-rescue3-20260726 /usr/lib/python3/dist-packages/htdocs/plugins/receiver/init.js
-sudo systemctl restart openwebrx.service
-```
-
-## Verified
-
-- Default production URL loads `20260729-rigprod5` and selects Rig.
-- Receiver panel is fitted and visible; startup mask clears after Rig is ready.
-- Native top spectrum is hidden by default; `?topspectrum=1` shows it again.
-- Rig/DX/decoded scrollbars use dark styling instead of native bright scrollbars.
-- Rig knob is wired for external frequency changes from MacroDeck-style controls.
-- Receiver top-bar button hides and shows the Rig receiver panel again.
-- DX button and DX window work on the default production URL.
-- DX window guard keeps header and resize grip recoverable.
-- `?norig=1` disables Rig without server rollback.
-
-
+Verify the public page loads the expected cache-buster and that
+`/static/plugins/receiver/rig_skin/rig_skin.js` reports version `0.9.7`.
